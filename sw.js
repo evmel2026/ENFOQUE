@@ -1,8 +1,10 @@
-/* ENFOQUE 2027 · v2.1.0 · Desarrollado por MLF · Secretaría Académica DCFyCCCO */
-const CACHE='enfoque-2.1.0';
+/* ENFOQUE 2027 · v2.2.0 · Desarrollado por MLF · Secretaría Académica DCFyCCCO */
+const CACHE='enfoque-2.2.0';
 const BASE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(BASE.map(u=>c.add(new Request(u,{cache:'reload'})))))));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^enfoque-/i.test(n)&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+// se instala y toma el control enseguida: la gente no tiene que tocar nada para actualizar
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^enfoque-/i.test(n)&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));
+  caches.open(CACHE).then(c=>Promise.allSettled(BASE.map(u=>c.add(new Request(u,{cache:'reload'}))))); });
 self.addEventListener('message',e=>{ if(e.data==='skip') self.skipWaiting(); });
 self.addEventListener('fetch',e=>{
   const r=e.request; if(r.method!=='GET') return; const u=new URL(r.url);
